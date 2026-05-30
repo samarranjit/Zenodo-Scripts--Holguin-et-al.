@@ -1,0 +1,72 @@
+# macOS and filesystem metadata
+.DS_Store
+**/.DS_Store
+._*
+.Spotlight-V100/
+.Trashes/
+
+# Windows filesystem metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor and IDE metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# R session and project-local cache files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+renv/library/
+renv/staging/
+.Rcache/
+
+# R Markdown / notebook intermediate files
+*.Rmd~
+*.knit.md
+*_cache/
+*_files/
+.quarto/
+
+# Python and general cache files that may be created during inspection
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Spreadsheet lock and temporary files
+~$*.xls
+~$*.xlsx
+~$*.xlsm
+*.tmp
+*.temp
+
+# Logs
+*.log
+
+# Generated analysis outputs.
+# Keep source data and scripts under version control; regenerate these products
+# by running the GEE and R workflows described in README.md.
+outputs/*
+!outputs/.gitkeep
+!outputs/figures/
+outputs/figures/*
+!outputs/figures/.gitkeep
+
+# Optional local Google Earth Engine / Drive exports.
+# These folders are intentionally placeholders for users who rerun the workflow.
+data/Training_Data_extracted_from_gee/Yearwise/*
+!data/Training_Data_extracted_from_gee/Yearwise/.gitkeep
+data/Training_Data_extracted_from_gee/Cropwise_compiled/*
+!data/Training_Data_extracted_from_gee/Cropwise_compiled/.gitkeep
+
+# Optional raw archive downloads that can be very large.
+# The associated data archive should be cited and downloaded separately.
+data/Raster and Shapefiles/_yield_raster_files/*
+!data/Raster and Shapefiles/_yield_raster_files/.gitkeep
+data/Raster and Shapefiles/_footprint_files/*
+!data/Raster and Shapefiles/_footprint_files/.gitkeep
