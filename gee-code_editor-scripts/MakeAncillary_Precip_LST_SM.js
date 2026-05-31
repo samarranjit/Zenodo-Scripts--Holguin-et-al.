@@ -4,7 +4,7 @@
 
 // set extent -------------------------------------------------------------
 // BARC shapefile
-var BARC = ee.FeatureCollection("projects/ee-anneliseholguin/assets/1_footprint_files/footprint_Corn_2016"); //(1)
+var BARC = ee.FeatureCollection("projects/holguin-et-al/assets/1_footprint_files/footprint_Corn_2016"); //(1)
 print(BARC);
 // set region name for image metadata
 var setExtent = BARC;
@@ -28,8 +28,8 @@ var gridmetScaleDrive = 4000; // 4000 is native resolution
 // set output folders, crs for Drive export, etc
 
 // adjust path for user's desired Assets location
-var assetFolder = 'projects/ee-anneliseholguin/assets/ancillaryData/';
-var imageFolder = 'users/ee-anneliseholguin/images';
+var assetFolder = 'projects/holguin-et-al/assets/ancillaryData/';
+var imageFolder = 'users/holguin-et-al/images';
 
 var outputCRS = 'EPSG:5070';
 var gDriveFolder = 'GEE_covariableExports';
