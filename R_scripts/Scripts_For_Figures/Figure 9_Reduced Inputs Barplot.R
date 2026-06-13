@@ -1,5 +1,13 @@
 # ============================================================
 # Figure 9: Reduced Input Variable Barplots
+#
+# Compares Random Forest predictive performance (R² and %MAE)
+# across six predictor set configurations for three crops and
+# three representative years (2019, 2023, 2024). Configurations
+# range from vegetation indices only to the full predictor set.
+#
+# Input:  data/All Results Collection.xlsx (sheet: 2.2 Reduced # Inputs)
+# Output: outputs/figures/Figure_9_reduced_inputs.pdf
 # ============================================================
 
 library(readxl)
@@ -10,13 +18,13 @@ library(patchwork)
 library(stringr)
 library(readr)
 
+setwd(dirname(dirname(dirname(rstudioapi::getActiveDocumentContext()$path))))
 
-#  File path and sheet name
 excel_path <- "data/All Results Collection.xlsx"
 sheet_name <- "2.2 Reduced # Inputs"
 raw_df <- read_excel(excel_path, sheet = sheet_name)
 
-# Rename columns based on your current Excel structure
+# Rename positional columns to match the expected structure of the Excel sheet
 df <- raw_df %>%
     rename(
         Input_Variables = `Input Variables`,
@@ -35,9 +43,7 @@ df <- raw_df %>%
         Input_Variables = str_squish(as.character(Input_Variables))
     )
 
-
-#  Create clean input category safely
-
+# Assign input category labels and forward-fill across merged rows
 df <- df %>%
     mutate(
         Category = case_when(
@@ -63,11 +69,7 @@ df <- df %>%
         )
     )
 
-# Check that every input group has 3 years
-print(df %>% count(Input_Variables, Year))
-
-
-# Convert wide table to long format
+# Reshape to long format for plotting
 long_df <- df %>%
     pivot_longer(
         cols = c(Corn_R2, Corn_MAE, Soybean_R2, Soybean_MAE, Wheat_R2, Wheat_MAE),
@@ -76,8 +78,7 @@ long_df <- df %>%
         values_to = "Value"
     )
 
-
-# Year-wise average crop yield table
+# Mean observed yields by crop and year (bu/ha), used to normalise MAE to %MAE
 yield_df <- tribble(
     ~Test_Year, ~Corn, ~Soybean, ~Wheat,
     2014, 127.78, 61.84, NA,
@@ -102,7 +103,7 @@ yield_long <- yield_df %>%
     ) %>%
     rename(Year = Test_Year)
 
-# 8. Convert raw MAE to %MAE using crop-year average yield
+# Normalise MAE by mean crop yield to obtain %MAE for cross-crop comparability
 long_df <- long_df %>%
     left_join(yield_long, by = c("Year", "Crop")) %>%
     mutate(
@@ -115,17 +116,7 @@ long_df <- long_df %>%
     ) %>%
     select(-Average_Yield)
 
-# Check converted %MAE values
-print(
-    long_df %>%
-        filter(Metric == "%MAE") %>%
-        select(Input_Variables, Year, Crop, Value) %>%
-        arrange(Crop, Input_Variables, Year),
-    n = Inf
-)
-
-
-# Set factor order
+# Set factor order for input configurations, years, and crops
 input_order <- c(
     "VI Maxes",
     "VI Maxes + Climate",
@@ -143,16 +134,10 @@ long_df <- long_df %>%
         Metric = factor(Metric, levels = c("R2", "%MAE"))
     )
 
-# Final checks
-print(long_df %>% count(Input_Variables, Year))
-print(long_df %>% count(Crop, Metric))
-
-# Plot function
+# Generates a grouped bar chart for a single crop and metric combination
 make_barplot <- function(data, crop_name, metric_name, panel_label, y_lab, y_limit = NULL) {
     plot_data <- data %>%
         filter(Crop == crop_name, Metric == metric_name)
-
-    print(paste("Plotting:", crop_name, metric_name, "rows =", nrow(plot_data)))
 
     p <- ggplot(plot_data, aes(x = Input_Variables, y = Value, fill = Year)) +
         geom_col(
@@ -191,64 +176,17 @@ make_barplot <- function(data, crop_name, metric_name, panel_label, y_lab, y_lim
         p <- p + coord_cartesian(ylim = y_limit)
     }
 
-    return(p)
+    p
 }
 
+# Assemble six-panel figure (two metrics x three crops)
+p1 <- make_barplot(long_df, "Corn",    "R2",   "(a)  Corn R²",     expression(R^2), c(0, 1))
+p2 <- make_barplot(long_df, "Corn",    "%MAE", "(b)  Corn %MAE",   "%MAE")
+p3 <- make_barplot(long_df, "Soybean", "R2",   "(c)  Soybean R²",  expression(R^2), c(0, 1))
+p4 <- make_barplot(long_df, "Soybean", "%MAE", "(d)  Soybean %MAE", "%MAE")
+p5 <- make_barplot(long_df, "Wheat",   "R2",   "(e)  Wheat R²",    expression(R^2), c(0, 1))
+p6 <- make_barplot(long_df, "Wheat",   "%MAE", "(f)  Wheat %MAE",  "%MAE")
 
-# Create individual panels
-p1 <- make_barplot(
-    data = long_df,
-    crop_name = "Corn",
-    metric_name = "R2",
-    panel_label = "(a)  Corn R²",
-    y_lab = expression(R^2),
-    y_limit = c(0, 1)
-)
-
-p2 <- make_barplot(
-    data = long_df,
-    crop_name = "Corn",
-    metric_name = "%MAE",
-    panel_label = "(b)  Corn %MAE",
-    y_lab = "%MAE"
-)
-
-p3 <- make_barplot(
-    data = long_df,
-    crop_name = "Soybean",
-    metric_name = "R2",
-    panel_label = "(c)  Soybean R²",
-    y_lab = expression(R^2),
-    y_limit = c(0, 1)
-)
-
-p4 <- make_barplot(
-    data = long_df,
-    crop_name = "Soybean",
-    metric_name = "%MAE",
-    panel_label = "(d)  Soybean %MAE",
-    y_lab = "%MAE"
-)
-
-p5 <- make_barplot(
-    data = long_df,
-    crop_name = "Wheat",
-    metric_name = "R2",
-    panel_label = "(e)  Wheat R²",
-    y_lab = expression(R^2),
-    y_limit = c(0, 1)
-)
-
-p6 <- make_barplot(
-    data = long_df,
-    crop_name = "Wheat",
-    metric_name = "%MAE",
-    panel_label = "(f)  Wheat %MAE",
-    y_lab = "%MAE"
-)
-
-
-# Combine into 3 x 2 figure
 fig9 <- (p1 + p2) /
     (p3 + p4) /
     (p5 + p6) +
@@ -258,10 +196,9 @@ fig9 <- (p1 + p2) /
         legend.box = "horizontal"
     )
 
-print(fig9)
+fig9
 
-
-# Save figure
+# Export figure as PDF
 ggsave(
     filename = "./outputs/figures/Figure_9_reduced_inputs.pdf",
     plot = fig9,

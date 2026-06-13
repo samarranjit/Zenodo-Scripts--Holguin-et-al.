@@ -1,12 +1,14 @@
 # ============================================================
-# Figure 12: Cross-Methodology Performance Comparison
+# Figure 11: Cross-Methodology Performance Comparison
 #
 # Produces a two-panel boxplot comparing R² and %MAE across
 # four experimental scenarios: Mixed Train-Test, In-Season,
 # Unknown Fields, and LOYO. Each scenario is read from a
 # separate sheet of the consolidated results workbook.
 #
-# Input:  data/LOYO_Inputs/All Results DO NOT DELETE.xlsx
+# Input:  data/All Results Collection.xlsx
+#         (sheets: 1.1 Single Crop Yield, 1.2 Unknown Fields,
+#          3.1 In-Season, 3.2 LOYO)
 # Output: outputs/figures/multi_sheet_comparison.pdf
 # ============================================================
 
@@ -16,7 +18,7 @@ library(readxl)
 
 setwd(dirname(dirname(dirname(rstudioapi::getActiveDocumentContext()$path))))
 
-excel_path <- "data/LOYO_Inputs/All Results DO NOT DELETE.xlsx"
+excel_path <- "data/All Results Collection.xlsx"
 
 sheets <- c(
   "1.1 Single Crop Yield",

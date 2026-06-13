@@ -21,14 +21,12 @@ https://doi.org/10.15482/USDA.ADC/31136473
 |   +-- RF Yield Model.js
 |   +-- Unknown_Fields.js
 +-- R_scripts/
-|   +-- Incremental_Year_Analysis/
 |   +-- Scripts_For_Figures/
 |   +-- Scripts_For_LOYO_Runs/
 +-- data/
 |   +-- All Results Collection.xlsx
 |   +-- BARC_region_shapefile/
 |   +-- DEM_For_BARC_region/
-|   +-- Incremental_Year_Analysis_Inputs/
 |   +-- LOYO_Inputs/
 |   +-- Raster and Shapefiles/
 |   +-- Training_Data_extracted_from_gee/
@@ -46,7 +44,7 @@ The scripts implement the analyses described in the manuscript:
 3. Stack satellite, climate, terrain, and soil predictors with observed yield rasters.
 4. Run Random Forest yield prediction in GEE for single-year tests.
 5. Export prediction maps, training tables, observed-vs-predicted tables, reduced-input results, and variable-importance information.
-6. Run R analyses for leave-one-year-out (LOYO), incremental training-size tests, reduced-input comparisons, and manuscript figures.
+6. Run R analyses for leave-one-year-out (LOYO) cross-validation, reduced-input comparisons, and manuscript figures.
 
 The manuscript uses corn, soybean, and winter wheat from 2014-2024. Winter wheat has no 2014 yield data. The seasonal windows used in the scripts are:
 
@@ -91,15 +89,13 @@ The `data/` directory contains some analysis-ready files and several intentional
 
 ### Included in this repository
 
-| Path                                                                                         | Purpose                                                                                                                                                                                       |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data/All Results Collection.xlsx`                                                           | Consolidated precomputed results used by several figure scripts. Sheets include observed yield, single-year yield, unknown fields, reduced inputs, in-season, LOYO, and incremental analyses. |
-| `data/VI/VariableImportance.xlsx`                                                            | Precomputed variable-importance values for corn, soybean, and wheat.                                                                                                                          |
-| `data/LOYO_Inputs/<Crop>/<Crop>_Training_Table_2014_2024.xlsx`                               | Crop-specific compiled training tables for LOYO analyses.                                                                                                                                     |
-| `data/Incremental_Year_Analysis_Inputs/<Crop>/<Crop>_Training_Table_2014_2024.xlsx`          | Crop-specific compiled training tables for incremental training-size analysis.                                                                                                                |
-| `data/Incremental_Year_Analysis_Inputs/incremental_loyo_training_size_results_all_crops.csv` | Precomputed incremental LOYO results.                                                                                                                                                         |
-| `data/DEM_For_BARC_region/DEM_1m_BARC.tif`                                                   | 1 m DEM used for terrain derivatives.                                                                                                                                                         |
-| `data/BARC_region_shapefile/`                                                                | BARC outline shapefile.                                                                                                                                                                       |
+| Path                                                           | Purpose                                                                                                                                                           |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/All Results Collection.xlsx`                             | Consolidated precomputed results used by several figure scripts. Sheets include observed yield, single-year yield, unknown fields, reduced inputs, in-season, and LOYO. |
+| `data/VI/VariableImportance.xlsx`                              | Precomputed variable-importance values for corn, soybean, and wheat.                                                                                              |
+| `data/LOYO_Inputs/<Crop>/<Crop>_Training_Table_2014_2024.xlsx` | Crop-specific compiled training tables for LOYO analyses.                                                                                                         |
+| `data/DEM_For_BARC_region/DEM_1m_BARC.tif`                     | 1 m DEM used for terrain derivatives.                                                                                                                             |
+| `data/BARC_region_shapefile/`                                  | BARC outline shapefile.                                                                                                                                           |
 
 ### To be populated by the user
 
@@ -232,11 +228,9 @@ For readers recreating the full analysis from scratch:
 2. Place yearwise CSVs in `data/Training_Data_extracted_from_gee/Yearwise/`.
 3. Compile the yearly tables into one table per crop.
 4. Save the cropwise compiled tables in `data/Training_Data_extracted_from_gee/Cropwise_compiled/`.
-5. Convert or copy the final cropwise tables into:
-   - `data/LOYO_Inputs/<Crop>/<Crop>_Training_Table_2014_2024.xlsx`
-   - `data/Incremental_Year_Analysis_Inputs/<Crop>/<Crop>_Training_Table_2014_2024.xlsx`
+5. Convert or copy the final cropwise tables into `data/LOYO_Inputs/<Crop>/<Crop>_Training_Table_2014_2024.xlsx`.
 
-The repository already includes the cropwise Excel inputs used by the R LOYO and incremental scripts, so this compilation step is only required if rerunning the GEE extraction workflow.
+The repository already includes the cropwise Excel inputs used by the R LOYO scripts, so this compilation step is only required if rerunning the GEE extraction workflow.
 
 ## Running the R Analyses
 
@@ -262,43 +256,19 @@ outputs/loyo_yearly_metrics.csv
 outputs/loyo_metrics_with_overall.csv
 ```
 
-### Incremental LOYO training-size analysis
-
-```text
-R_scripts/Incremental_Year_Analysis/Incremental_Year_Analysis.R
-```
-
-Inputs:
-
-```text
-data/Incremental_Year_Analysis_Inputs/Corn/Corn_Training_Table_2014_2024.xlsx
-data/Incremental_Year_Analysis_Inputs/Soybean/Soybean_Training_Table_2014_2024.xlsx
-data/Incremental_Year_Analysis_Inputs/Wheat/Wheat_Training_Table_2014_2024.xlsx
-```
-
-Outputs:
-
-```text
-outputs/incremental_loyo_training_size_results_all_crops.csv
-outputs/incremental_loyo_training_size_predictions_all_crops.csv
-```
-
 ## Recreating Manuscript Figures
 
 The figure scripts are in `R_scripts/Scripts_For_Figures/`.
 
-| Script                                                       | Input                                                                                                                    | Output                                                                       |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `Figure 2 - Crop Yield Over Time.R`                          | `data/Raster and Shapefiles/_yield_raster_files/**/*field2rst_kriged.tif`                                                | `outputs/figures/Figure_2_Crop_Yield_Over_Time.png`                          |
-| `Boxplot Style Results.R`                                    | `data/All Results Collection.xlsx`, sheet `3.2 LOYO` by default                                                          | `outputs/figures/single_year_predictions_boxplots.pdf`                       |
-| `Figure 8_Variable Importance Figure.R`                      | `data/VI/VariableImportance.xlsx`                                                                                        | Displays the assembled figure in the RStudio viewer; save manually if needed |
-| `Figure 9_Reduced Inputs Barplot.R`                          | `data/All Results Collection.xlsx`, sheet `2.2 Reduced # Inputs`                                                         | `outputs/figures/Figure_9_reduced_inputs.pdf`                                |
-| `Figure 11_Incremental training size sensitivity analysis.R` | `data/All Results Collection.xlsx`, sheet `3.3 Incremental`                                                              | `outputs/figures/incremental_loyo_training_size_summary.pdf`                 |
-| `Figure 12_Comparison_plot_for_multiple_methodologies.R`     | Consolidated results workbook with sheets `1.1 Single Crop Yield`, `1.2 Unknown Fields`, `3.1 In-Season`, and `3.2 LOYO` | `outputs/figures/multi_sheet_comparison.pdf`                                 |
+| Script                                                   | Input                                                                                                                    | Output                                                                       |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `Figure 2 - Crop Yield Over Time.R`                      | `data/Raster and Shapefiles/_yield_raster_files/**/*field2rst_kriged.tif`                                                | `outputs/figures/Figure_2_Crop_Yield_Over_Time.png`                          |
+| `Boxplot Style Results.R`                                | `data/All Results Collection.xlsx`, sheet `3.2 LOYO` by default                                                          | `outputs/figures/single_year_predictions_boxplots.pdf`                       |
+| `Figure 8_Variable Importance Figure.R`                  | `data/VI/VariableImportance.xlsx`                                                                                        | Displayed in the RStudio viewer; save manually if needed                     |
+| `Figure 9_Reduced Inputs Barplot.R`                      | `data/All Results Collection.xlsx`, sheet `2.2 Reduced # Inputs`                                                         | `outputs/figures/Figure_9_reduced_inputs.pdf`                                |
+| `Figure 11_Comparison_plot_for_multiple_methodologies.R` | `data/All Results Collection.xlsx`, sheets `1.1 Single Crop Yield`, `1.2 Unknown Fields`, `3.1 In-Season`, `3.2 LOYO`   | `outputs/figures/multi_sheet_comparison.pdf`                                 |
 
-Important path note: `Figure 12_Comparison_plot_for_multiple_methodologies.R` currently points to `data/LOYO_Inputs/All Results DO NOT DELETE.xlsx`, while this repository includes the consolidated workbook as `data/All Results Collection.xlsx`. To run Figure 12 with the included workbook, update the `excel_path` line in that script or place a copy of the workbook at the expected path.
-
-Figure 9 compares reduced predictor sets for 2019, 2023, and 2024 across corn, soybean, and wheat. It converts MAE to percent MAE using the crop-year average yield table embedded in the script, then plots R2 and percent MAE for VI maxes alone, VI maxes plus climate, VI maxes plus LST, VI maxes plus soil, VI maxes plus a mixed combination, and the full-input control.
+Figure 9 compares reduced predictor sets for 2019, 2023, and 2024 across corn, soybean, and wheat. It converts MAE to percent MAE using the crop-year average yield table embedded in the script, then plots R² and %MAE for VI maxes alone, VI maxes plus climate, VI maxes plus LST, VI maxes plus soil, VI maxes plus a mixed combination, and the full-input control.
 
 ## Recommended Reproduction Order
 
@@ -314,17 +284,17 @@ Readers who want to reproduce all outputs from the raw archive data should use t
 8. Run `Unknown_Fields.js` for spatially withheld field tests.
 9. Download GEE exports and place/compile them under `data/Training_Data_extracted_from_gee/`.
 10. Record or compile reduced-input, in-season, unknown-field, and LOYO summary metrics in `data/All Results Collection.xlsx` if rebuilding the consolidated workbook.
-11. Use the compiled cropwise training tables in `data/LOYO_Inputs/` and `data/Incremental_Year_Analysis_Inputs/`.
-12. Run the R LOYO and incremental analysis scripts.
+11. Use the compiled cropwise training tables in `data/LOYO_Inputs/`.
+12. Run the R LOYO script.
 13. Run the figure scripts to recreate manuscript figures.
 
-Readers who only want to recreate the R-side analyses and figures can use the precomputed files already included in `data/LOYO_Inputs/`, `data/Incremental_Year_Analysis_Inputs/`, `data/VI/`, and `data/All Results Collection.xlsx`. Figure 2 still requires the yield rasters from the associated archive.
+Readers who only want to recreate the R-side analyses and figures can use the precomputed files already included in `data/LOYO_Inputs/`, `data/VI/`, and `data/All Results Collection.xlsx`. Figure 2 still requires the yield rasters from the associated archive.
 
 ## Notes on Outputs and Units
 
 - Yield values are stored in the scripts as the `b1` raster band from the yield rasters.
 - The Random Forest models use 150 trees.
-- Reported R2 is the squared Pearson correlation between observed and predicted yield.
+- Reported R² is the squared Pearson correlation between observed and predicted yield.
 - MAE is reported in yield units; figure scripts often convert MAE to percent MAE by dividing by mean observed crop yield.
 - The GEE scripts use fixed random seeds where specified for reproducible sampling and field splits.
 
